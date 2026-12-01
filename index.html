@@ -493,6 +493,86 @@
       color: #fff;
     }
 
+    /* 도장 찍으면 뜨는 캐릭터 발견 팝업 */
+    .discover-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(46, 30, 20, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2000;
+      cursor: pointer;
+    }
+
+    .discover-backdrop.open {
+      display: flex;
+    }
+
+    .discover-card {
+      background: #fffdf7;
+      border: 5px solid #e53935;
+      border-radius: 28px;
+      max-width: 420px;
+      width: 100%;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      animation: discoverPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes discoverPop {
+      from { transform: scale(0.6) rotate(-4deg); opacity: 0; }
+      to { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    .discover-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.6rem;
+      color: var(--stamp-red);
+      margin-bottom: 10px;
+    }
+
+    .discover-img-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid #ef9a9a;
+      background: #f5f2eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .discover-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .discover-placeholder {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 12px;
+      color: #8d6e63;
+      font-size: 0.85rem;
+    }
+
+    .discover-placeholder span {
+      font-size: 3rem;
+    }
+
+    .discover-close-hint {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #8d6e63;
+    }
+
     /* 캡처 모드 (이름_사전.png 캡처용 UI 숨김) */
     .guide-card.capture-mode .modal-top-actions,
     .guide-card.capture-mode .stamp-btn,
@@ -592,6 +672,21 @@
     </div>
   </div>
 
+  <!-- 도장 찍기 완료 시 캐릭터 발견 팝업 -->
+  <div class="discover-backdrop" id="discoverBackdrop">
+    <div class="discover-card">
+      <div class="discover-title" id="discoverTitle">발견!</div>
+      <div class="discover-img-box">
+        <img id="discoverImg" src="" alt="" />
+        <div class="discover-placeholder" id="discoverPlaceholder">
+          <span id="discoverEmoji">🍄</span>
+          <strong id="discoverMissingPath">./assets/이름_발견.jpg</strong>
+        </div>
+      </div>
+      <div class="discover-close-hint">(아무 곳이나 누르면 닫혀요)</div>
+    </div>
+  </div>
+
   <script>
     // 파일명 키(file)는 /assets/{file}.png 경로와 1:1 매칭됩니다.
     const SPECIES_DATA = [
@@ -680,6 +775,33 @@
       return `./assets/${fileKey}.png`;
     }
 
+    function getDiscoverImgPath(fileKey) {
+      return `./assets/${fileKey}_발견.jpg`;
+    }
+
+    function showDiscoverPopup(item) {
+      const img = document.getElementById("discoverImg");
+      const placeholder = document.getElementById("discoverPlaceholder");
+      document.getElementById("discoverTitle").textContent = `${item.name} 발견! 🎉`;
+      document.getElementById("discoverEmoji").textContent = item.emoji;
+      document.getElementById("discoverMissingPath").textContent = `/assets/${item.file}_발견.jpg`;
+
+      img.style.display = "block";
+      placeholder.style.display = "none";
+      img.alt = item.name;
+      img.onerror = () => {
+        img.style.display = "none";
+        placeholder.style.display = "flex";
+      };
+      img.src = getDiscoverImgPath(item.file);
+
+      document.getElementById("discoverBackdrop").classList.add("open");
+    }
+
+    document.getElementById("discoverBackdrop").addEventListener("click", () => {
+      document.getElementById("discoverBackdrop").classList.remove("open");
+    });
+
     function renderCards() {
       cardGrid.innerHTML = "";
       const filtered = SPECIES_DATA.filter(item => {
@@ -766,7 +888,8 @@
     document.getElementById("modalStampBtn").addEventListener("click", () => {
       if (!activeSpecies) return;
       const idx = stampedIds.indexOf(activeSpecies.id);
-      if (idx === -1) {
+      const justStamped = idx === -1;
+      if (justStamped) {
         stampedIds.push(activeSpecies.id);
       } else {
         stampedIds.splice(idx, 1);
@@ -775,6 +898,7 @@
       syncModalStampBtn();
       updateProgress();
       renderCards();
+      if (justStamped) showDiscoverPopup(activeSpecies);
     });
 
     document.getElementById("closeModalBtn").addEventListener("click", () => {
