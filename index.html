@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리 동네 뒷산 숲속 친구들 관찰 도감</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #fdfaf2;
+      --card-bg: #ffffff;
+      --green-main: #4c8c4a;
+      --green-light: #e8f5e9;
+      --green-dark: #2e5a2c;
+      --yellow-accent: #ffca28;
+      --brown-border: #8d6e63;
+      --text-main: #3e2723;
+      --text-sub: #6d4c41;
+      --stamp-red: #e53935;
+      --edible-bg: #e8f5e9;
+      --edible-txt: #2e7d32;
+      --toxic-bg: #ffebee;
+      --toxic-txt: #c62828;
+      --hallu-bg: #f3e5f5;
+      --hallu-txt: #6a1b9a;
+      --water-bg: #e0f7fa;
+      --water-txt: #00695c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Gowun Dodum', sans-serif;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(#e0d8c3 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    h1, h2, h3, .badge, .tab-btn, .stamp-btn, .capture-btn {
+      font-family: 'Jua', sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    /* 상단 헤더 (지자체 숲체험 학습지 스타일) */
+    header {
+      background: linear-gradient(135deg, #66bb6a 0%, #43a047 100%);
+      color: #fff;
+      padding: 28px 20px 24px;
+      text-align: center;
+      border-bottom: 6px dashed #fff59d;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    .gov-tag {
+      display: inline-block;
+      background: #fff9c4;
+      color: #5d4037;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.9rem;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    }
+
+    header h1 {
+      font-size: 2.1rem;
+      text-shadow: 2px 2px 0px rgba(46, 90, 44, 0.5);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+
+    /* 진행도 & 필터 영역 */
+    .controls-wrap {
+      max-width: 1120px;
+      margin: 22px auto 10px;
+      padding: 0 16px;
+    }
+
+    .progress-box {
+      background: #fff;
+      border: 3px solid #a5d6a7;
+      border-radius: 18px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 0 #c8e6c9;
+    }
+
+    .progress-info {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.15rem;
+      color: var(--green-dark);
+    }
+
+    .progress-bar-bg {
+      flex: 1;
+      min-width: 180px;
+      height: 18px;
+      background: #e8f5e9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #81c784;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        45deg,
+        #66bb6a,
+        #66bb6a 10px,
+        #81c784 10px,
+        #81c784 20px
+      );
+      transition: width 0.35s ease;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: #fff;
+      border: 2px solid #bcaaa4;
+      color: var(--text-sub);
+      padding: 8px 16px;
+      border-radius: 24px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      background: #fff8e1;
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background: var(--yellow-accent);
+      border-color: #f57f17;
+      color: #3e2723;
+      box-shadow: 0 3px 0 #f57f17;
+    }
+
+    .search-input {
+      padding: 9px 16px;
+      border: 2px solid #a5d6a7;
+      border-radius: 24px;
+      font-family: 'Gowun Dodum', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      min-width: 220px;
+      background: #fff;
+    }
+
+    .search-input:focus {
+      border-color: var(--green-main);
+    }
+
+    /* 그리드 카드 목록 */
+    .grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 3px solid #d7ccc8;
+      border-radius: 22px;
+      padding: 14px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 0 #d7ccc8;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 0 #bcaaa4;
+      border-color: #8d6e63;
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #f5f2eb;
+      border: 2px dashed #cfd8dc;
+      position: relative;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .img-placeholder {
+      text-align: center;
+      padding: 12px;
+      color: #8d6e63;
+      font-size: 0.85rem;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .img-placeholder span {
+      font-size: 2rem;
+    }
+
+    .card-no {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-sub);
+      font-family: 'Jua', sans-serif;
+      font-size: 0.8rem;
+      padding: 2px 9px;
+      border-radius: 12px;
+      border: 1.5px solid #d7ccc8;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      padding: 3px 10px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      width: fit-content;
+    }
+
+    .badge.edible { background: var(--edible-bg); color: var(--edible-txt); }
+    .badge.toxic { background: var(--toxic-bg); color: var(--toxic-txt); }
+    .badge.hallu { background: var(--hallu-bg); color: var(--hallu-txt); }
+    .badge.water { background: var(--water-bg); color: var(--water-txt); }
+
+    .card-title {
+      font-size: 1.25rem;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .card-summary {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      flex: 1;
+      margin-bottom: 10px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 2px dotted #efebe9;
+      padding-top: 8px;
+      font-size: 0.82rem;
+      color: #8d6e63;
+    }
+
+    /* 관찰 완료 빨간 도장 */
+    .stamp-mark {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 64px;
+      height: 64px;
+      border: 3px solid var(--stamp-red);
+      border-radius: 50%;
+      color: var(--stamp-red);
+      font-family: 'Jua', sans-serif;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.1;
+      transform: rotate(14deg);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 4px rgba(229, 57, 53, 0.2);
+      pointer-events: none;
+      opacity: 0;
+      scale: 1.3;
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .card.stamped .stamp-mark {
+      opacity: 1;
+      scale: 1;
+    }
+
+    /* 상세 모달 (도감 카드) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(46, 30, 20, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .guide-card {
+      background: #fffdf7;
+      border: 5px solid #66bb6a;
+      border-radius: 28px;
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+      position: relative;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .capture-btn {
+      background: #e8f5e9;
+      border: 2px solid #66bb6a;
+      color: #2e7d32;
+      padding: 5px 12px;
+      border-radius: 16px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .close-btn {
+      background: #ffebee;
+      border: 2px solid #ef9a9a;
+      color: #c62828;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px dashed #c8e6c9;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .guide-title-group h2 {
+      font-size: 1.75rem;
+      color: var(--green-dark);
+    }
+
+    .guide-path-hint {
+      font-size: 0.8rem;
+      color: #8d6e63;
+      background: #f5f2eb;
+      padding: 2px 8px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .guide-img-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid #a5d6a7;
+      background: #f5f2eb;
+      margin-bottom: 14px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .guide-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .info-pill {
+      background: #f1f8e9;
+      border: 2px solid #c5e1a5;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    .info-pill strong {
+      display: block;
+      font-family: 'Jua', sans-serif;
+      color: #33691e;
+      font-size: 0.85rem;
+    }
+
+    .teacher-note {
+      background: #fffde7;
+      border: 2.5px dashed #fbc02d;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .teacher-note-title {
+      font-family: 'Jua', sans-serif;
+      color: #f57f17;
+      font-size: 1rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stamp-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 18px;
+      border: 3px solid #e53935;
+      background: #ffebee;
+      color: #c62828;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .stamp-btn.done {
+      background: #e53935;
+      color: #fff;
+    }
+
+    /* 캡처 모드 (이름_사전.png 캡처용 UI 숨김) */
+    .guide-card.capture-mode .modal-top-actions,
+    .guide-card.capture-mode .stamp-btn,
+    .guide-card.capture-mode .guide-path-hint {
+      display: none;
+    }
+
+    .capture-exit-hint {
+      display: none;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #8d6e63;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .guide-card.capture-mode .capture-exit-hint {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="gov-tag">🌲 행복숲체험원 어린이 자연학습 교실</div>
+    <h1>우리 동네 뒷산 숲속 친구들 관찰 도감</h1>
+    <p>숲해설사 선생님과 함께 버섯, 산열매, 물가 친구들을 찾아 관찰 도장을 찍어보아요!</p>
+  </header>
+
+  <div class="controls-wrap">
+    <div class="progress-box">
+      <div class="progress-info">🏅 나의 관찰 스탬프: <span id="stampCount">0</span> / <span id="totalCount">39</span>개</div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="tabs">
+        <button class="tab-btn active" data-filter="all">🌿 전체 보기</button>
+        <button class="tab-btn" data-filter="edible">🍄 착한 버섯</button>
+        <button class="tab-btn" data-filter="toxic">⚠️ 조심! 독버섯</button>
+        <button class="tab-btn" data-filter="hallu">🌀 어질어질 버섯</button>
+        <button class="tab-btn" data-filter="berry">🍒 달콤 산열매</button>
+        <button class="tab-btn" data-filter="water">💧 물가 친구들</button>
+      </div>
+      <input type="text" class="search-input" id="searchInput" placeholder="친구 이름 검색 (예: 노루궁뎅이)..." />
+    </div>
+  </div>
+
+  <main class="grid" id="cardGrid"></main>
+
+  <!-- 상세 도감 모달 -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="guide-card" id="guideCard">
+      <div class="modal-top-actions">
+        <button class="capture-btn" id="captureToggleBtn">📸 사전 카드 캡처 모드</button>
+        <button class="close-btn" id="closeModalBtn" title="닫기">✕</button>
+      </div>
+
+      <div class="guide-header">
+        <div class="guide-title-group">
+          <span class="badge" id="modalBadge">분류</span>
+          <h2 id="modalTitle">이름</h2>
+          <div class="guide-path-hint" id="modalPathHint">./assets/이름.png</div>
+        </div>
+        <div style="font-size: 2.2rem;" id="modalEmoji">🍄</div>
+      </div>
+
+      <div class="guide-img-box">
+        <img id="modalImg" src="" alt="" />
+        <div class="img-placeholder" id="modalPlaceholder">
+          <span>🖼️</span>
+          <strong id="modalMissingPath">./assets/이름.png</strong>
+          <small>폴더에 이미지를 넣으면 여기에 표시돼요!</small>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-pill">
+          <strong>📍 주로 사는 곳</strong>
+          <span id="modalHabitat">-</span>
+        </div>
+        <div class="info-pill">
+          <strong>🗓️ 만날 수 있는 계절</strong>
+          <span id="modalSeason">-</span>
+        </div>
+      </div>
+
+      <div class="teacher-note">
+        <div class="teacher-note-title">🧑‍🏫 숲해설사 선생님의 관찰 노트</div>
+        <p id="modalDesc">설명 내용</p>
+      </div>
+
+      <button class="stamp-btn" id="modalStampBtn">💮 관찰 완료 도장 찍기!</button>
+      <div class="capture-exit-hint" id="captureExitHint">(화면 아무 곳이나 누르거나 여기를 클릭하면 일반 모드로 돌아갑니다)</div>
+    </div>
+  </div>
+
+  <script>
+    // 파일명 키(file)는 /assets/{file}.png 경로와 1:1 매칭됩니다.
+    const SPECIES_DATA = [
+      // 착한 버섯 (식용)
+      { id: 1, name: "상황버섯", file: "상황", cat: "edible", badge: "착한 버섯 (약용)", emoji: "🪵", habitat: "오래된 뽕나무·참나무 줄기", season: "연중 (가을 채집)", summary: "나무에 반원 모양으로 붙어 자라는 황금빛 버섯이에요.", desc: "오래된 나무 줄기에서 천천히 자라는 아주 귀한 버섯이에요! 갓 아래쪽이 선명한 노란빛을 띠고, 만져보면 나무처럼 단단하답니다." },
+      { id: 2, name: "노루궁뎅이버섯", file: "노루궁뎅이", cat: "edible", badge: "착한 버섯 (식용)", emoji: "🐑", habitat: "활엽수 둥치와 쓰러진 나무", season: "가을 (9~10월)", summary: "하얀 털이 복슬복슬 나 있어 아기 노루 엉덩이를 닮았어요.", desc: "정말로 하얀 강아지나 노루 엉덩이처럼 보송보송한 털이 촘촘히 달려 있어요! 숲속에서 만나면 눈처럼 하얘서 한눈에 알아볼 수 있답니다." },
+      { id: 3, name: "싸리버섯", file: "싸리", cat: "edible", badge: "착한 버섯 (식용)", emoji: "🪸", habitat: "활엽수림·침엽수림 땅 위", season: "여름~가을", summary: "바닷속 산호초처럼 가지가 여러 갈래로 갈라져 있어요.", desc: "마치 바닷속 예쁜 산호초가 숲속 땅 위에 올라온 것처럼 생겼어요! 연한 주황빛과 노란빛이 섞여 있어 아주 화사하답니다." },
+      { id: 4, name: "흰목이버섯", file: "흰목이", cat: "edible", badge: "착한 버섯 (식용)", emoji: "☁️", habitat: "촉촉한 활엽수 고사목", season: "여름~가을", summary: "비 온 뒤 반투명한 하얀 젤리처럼 피어나는 버섯이에요.", desc: "비가 내린 뒤 촉촉한 나무에서 몽글몽글 피어나는 하얀 꽃 같은 버섯이에요. 말랑말랑하고 투명해서 햇빛을 받으면 반짝반짝 빛난답니다!" },
+      { id: 5, name: "목이버섯", file: "목이", cat: "edible", badge: "착한 버섯 (식용)", emoji: "👂", habitat: "참나무·느릅나무 고사목", season: "봄~가을", summary: "나무에 붙어 자라는 모양이 사람의 귀를 닮았어요.", desc: "이름부터 '나무 목(木)'에 '귀 이(耳)'자를 써서 나무에 달린 귀라는 뜻이에요! 비를 맞으면 쫄깃쫄깃하고 탱탱하게 부풀어 오른답니다." },
+      { id: 6, name: "팽이버섯", file: "팽이", cat: "edible", badge: "착한 버섯 (식용)", emoji: "🌱", habitat: "팽나무·감나무 그루터기", season: "늦가을~초봄", summary: "추운 계절에도 다발로 옹기종기 모여 자라는 친구예요.", desc: "햇빛을 받으면 갈색 모자를 쓰지만, 두꺼운 낙엽 밑에서 빛을 가리고 자라면 마트에서 보던 것처럼 뽀얗고 하얀 모습이 된답니다! 추운 겨울에도 옹기종기 모여 자라는 씩씩한 친구예요." },
+      { id: 7, name: "느타리버섯", file: "느타리", cat: "edible", badge: "착한 버섯 (식용)", emoji: "🐚", habitat: "활엽수 썩은 나무·그루터기", season: "가을~초겨울", summary: "조개껍데기처럼 겹겹이 모여 자라는 다정한 버섯이에요.", desc: "쓰러진 나무 기둥에 가족처럼 여러 송이가 다닥다닥 붙어 자라요. 회갈색 갓이 부채나 조개껍데기처럼 넓게 펼쳐져 있답니다." },
+      { id: 8, name: "표고버섯", file: "표고", cat: "edible", badge: "착한 버섯 (식용)", emoji: "⭐", habitat: "참나무·밤나무 등 활엽수", season: "봄·가을", summary: "갈색 갓 위에 별 모양이나 거북등 무늬가 생겨요.", desc: "숲속에서 가장 구수하고 향긋한 냄새를 풍기는 친구예요! 날씨가 건조해지면 갓 표면이 갈라지면서 예쁜 하얀 별 무늬가 나타난답니다." },
+      { id: 9, name: "능이버섯", file: "능이", cat: "edible", badge: "착한 버섯 (식용)", emoji: "👑", habitat: "참나무 숲 땅 위", season: "가을 (9~10월)", summary: "향기가 너무 좋아 '일 능이, 이 표고, 삼 송이'로 불려요.", desc: "깊은 참나무 숲에서만 만날 수 있는 귀한 버섯이에요! 나팔꽃처럼 가운데가 움푹 파여 있고, 갓 위에 비늘 같은 털이 보송보송 나 있답니다." },
+      { id: 10, name: "송이버섯", file: "송이", cat: "edible", badge: "착한 버섯 (식용)", emoji: "🌲", habitat: "소나무 뿌리 근처 땅 위", season: "가을 (9~10월)", summary: "소나무의 기운을 받고 자라며 솔향기가 가득해요.", desc: "소나무와 아주 친한 단짝 친구라서 소나무 아래에서만 자라요! 땅속에서 고개를 쏙 내밀 때 솔잎을 이불처럼 덮고 있답니다." },
+      { id: 11, name: "흰우산버섯", file: "흰우산", cat: "edible", badge: "착한 버섯 (식용)", emoji: "☂️", habitat: "숲속 풀밭과 길가", season: "여름~가을", summary: "하얀 양산을 활짝 펼쳐 든 것처럼 우아하게 서 있어요.", desc: "이름처럼 하얗고 예쁜 우산을 쓰고 있는 모양이에요! 기둥 중간에 레이스 같은 하얀 고리가 달려 있어서 정말 멋쟁이랍니다." },
+      { id: 12, name: "잎새버섯", file: "잎새", cat: "edible", badge: "착한 버섯 (식용)", emoji: "🍂", habitat: "오래된 참나무 뿌리 근처", season: "가을", summary: "나뭇잎 수십 장이 겹쳐서 춤추는 것처럼 피어나요.", desc: "마치 갈색 나뭇잎들이 옹기종기 모여 춤을 추는 모습이라서 '춤추는 버섯'이라는 별명도 가지고 있어요!" },
+      { id: 13, name: "양송이버섯", file: "양송이", cat: "edible", badge: "착한 버섯 (식용)", emoji: "⚪", habitat: "풀이 많은 들판과 숲 가장자리", season: "여름~가을", summary: "동글동글 하얀 찐빵처럼 귀엽게 생긴 버섯이에요.", desc: "동글동글하고 매끈한 하얀 갓이 꼭 따뜻한 찐빵처럼 생겼어요! 어릴 때는 갓 아래쪽이 분홍빛을 띠다가 자라면서 초콜릿색으로 변한답니다." },
+      { id: 14, name: "동충하초", file: "동충하초", cat: "edible", badge: "착한 버섯 (약용)", emoji: "🦌", habitat: "습한 숲속 낙엽 밑", season: "여름~가을", summary: "작은 사슴뿔이나 성냥개비처럼 뾰족하게 올라와요.", desc: "겨울에는 곤충 속에 숨어 있다가 여름이 되면 풀처럼 싹을 틔우는 신기한 버섯이에요! 주황빛 작은 뿔 모양이 꼭 요정 지팡이 같답니다." },
+      { id: 15, name: "먹물버섯", file: "먹물", cat: "edible", badge: "착한 버섯 (특이)", emoji: "🖋️", habitat: "풀밭과 산책로 주변", season: "봄~가을", summary: "시간이 지나면 갓이 까만 먹물처럼 녹아내려요.", desc: "어릴 때는 하얀 달걀 모양이지만, 어른이 되면 갓 끝부터 까만 잉크처럼 녹아내리며 포자를 퍼뜨려요! 옛날엔 이 물로 글씨를 쓰기도 했대요." },
+      { id: 16, name: "달걀버섯", file: "달걀", cat: "edible", badge: "착한 버섯 (식용)", emoji: "🍳", habitat: "활엽수림·침엽수림 땅 위", season: "여름~가을", summary: "하얀 껍질을 깨고 선명한 주황빛 갓이 쏙 나와요.", desc: "땅속 하얀 알 껍질을 톡 깨고 붉은 노른자 같은 주황색 갓이 올라와요! 색깔이 화려해서 독버섯으로 오해받지만 사실 아주 순한 친구랍니다." },
+      { id: 17, name: "송로버섯", file: "송로", cat: "edible", badge: "착한 버섯 (식용)", emoji: "🥔", habitat: "참나무·개암나무 뿌리 땅속", season: "가을~겨울", summary: "땅속 깊은 곳에 숨어 보물찾기처럼 찾아야 해요.", desc: "땅 위에 올라오지 않고 흙속에 꽁꽁 숨어 지내는 '숲속의 검은 다이아몬드'예요! 울퉁불퉁 작은 감자처럼 생겼지만 향기가 아주 진하답니다." },
+      { id: 18, name: "차가버섯", file: "차가", cat: "edible", badge: "착한 버섯 (약용)", emoji: "🪨", habitat: "살아있는 자작나무 줄기", season: "연중", summary: "하얀 자작나무에 까만 숯덩이처럼 붙어 자라요.", desc: "하얀 껍질이 예쁜 자작나무 줄기에 까맣고 울퉁불퉁한 숯덩이처럼 붙어 있어요. 자작나무의 영양분을 먹고 오랫동안 천천히 자란답니다." },
+      { id: 19, name: "영지버섯", file: "영지", cat: "edible", badge: "착한 버섯 (약용)", emoji: "✨", habitat: "활엽수 뿌리 근처 그루터기", season: "여름~가을", summary: "니스 칠을 한 것처럼 반질반질 윤이 나는 붉은 버섯이에요.", desc: "마치 누군가 반짝이는 니스 칠을 해 놓은 것처럼 붉고 매끈한 윤기가 흘러요! 갓 테두리에는 예쁜 노란색 띠가 둘러져 있답니다." },
+      { id: 20, name: "개암버섯", file: "개암", cat: "edible", badge: "착한 버섯 (식용)", emoji: "🌰", habitat: "활엽수 썩은 나무·그루터기", season: "가을", summary: "고소한 개암 열매 색깔을 닮아 가족처럼 모여 자라요.", desc: "가을 숲의 도토리나 개암 열매처럼 따뜻한 갈색을 띠고 있어요. 나무 그루터기에 사이좋게 무리 지어 피어나는 정겨운 버섯이랍니다." },
+      { id: 21, name: "큰갓버섯", file: "큰갓", cat: "edible", badge: "착한 버섯 (식용)", emoji: "🌂", habitat: "숲속 풀밭과 대나무밭", season: "여름~가을", summary: "키가 껑충하고 갓에 갈색 비늘 무늬가 있어요.", desc: "어린 시절엔 북채처럼 동그랗다가 자라면서 커다란 파라솔처럼 펼쳐져요! 기둥에 뱀껍질 같은 무늬가 있고 고리가 위아래로 움직인답니다." },
+      { id: 22, name: "말굽버섯", file: "말굽", cat: "edible", badge: "착한 버섯 (약용)", emoji: "🐎", habitat: "자작나무·너도밤나무 줄기", season: "연중", summary: "말발굽 모양으로 단단하게 나무에 붙어 있어요.", desc: "진짜 말의 발굽처럼 둥글고 두툼하게 생겼어요! 옛날 사람들은 이 버섯 속살을 말려서 불씨를 붙이는 부싯깃으로 사용했답니다." },
+      { id: 23, name: "망태버섯", file: "망태", cat: "edible", badge: "착한 버섯 (식용)", emoji: "👰", habitat: "대나무밭과 습한 숲속", season: "여름~가을", summary: "하얀 레이스 망사 치마를 활짝 펼치는 '버섯의 여왕'이에요.", desc: "갓 아래로 구멍이 송송 뚫린 하얀 레이스 치마를 우아하게 펼쳐요! 아침에 피었다가 몇 시간 만에 시들어 버려서 만나기 아주 힘든 요정 같답니다." },
+
+      // 조심! 독버섯
+      { id: 24, name: "독우산광대버섯", file: "독우산광대", cat: "toxic", badge: "⚠️ 조심! 독버섯", emoji: "🚫", habitat: "활엽수림·침엽수림 땅 위", season: "여름~가을", summary: "순백색으로 깨끗해 보이지만 절대 만지거나 먹으면 안 돼요!", desc: "머리부터 발끝까지 눈처럼 하얗고 예쁘지만, 숲속에서 가장 무서운 독을 품고 있어요! 예쁜 하얀 우산처럼 보여도 눈으로만 관찰해야 해요!" },
+      { id: 25, name: "노란다발버섯", file: "노란다발", cat: "toxic", badge: "⚠️ 조심! 독버섯", emoji: "⚠️", habitat: "썩은 나무·그루터기", season: "봄~가을", summary: "개나리처럼 노란 친구들이 다발로 모여 자라요.", desc: "개암버섯과 아주 비슷하게 생겼지만 전체적으로 형광 노란빛을 띠고 갓 아래 주름이 녹회색이에요. 배가 아플 수 있으니 절대 따면 안 돼요!" },
+      { id: 26, name: "화경버섯", file: "화경", cat: "toxic", badge: "⚠️ 조심! 독버섯", emoji: "🔦", habitat: "서어나무·너도밤나무 고사목", season: "가을", summary: "밤이 되면 어둠 속에서 초록빛 형광을 내는 신기한 버섯이에요.", desc: "느타리버섯이나 표고버섯을 닮았지만, 어두운 밤이 되면 갓 아래 주름에서 은은한 초록빛 불빛을 내뿜어요! 신기하지만 독이 있으니 조심해요." },
+      { id: 27, name: "붉은사슴뿔버섯", file: "붉은사슴뿔", cat: "toxic", badge: "⚠️ 조심! 독버섯", emoji: "🚨", habitat: "활엽수림 땅 위", season: "여름~가을", summary: "땅속에서 빨간 사슴뿔이 솟아난 것처럼 생겼어요.", desc: "영지버섯이나 동충하초처럼 보이지만 선명한 빨간색 사슴뿔 모양이에요! 만지기만 해도 피부가 따가울 수 있으니 발견하면 멀리서 구경해요!" },
+      { id: 28, name: "개나리광대버섯", file: "개나리광대", cat: "toxic", badge: "⚠️ 조심! 독버섯", emoji: "🌼", habitat: "활엽수림·침엽수림 땅 위", season: "여름~가을", summary: "연노란 갓이 귀엽지만 독우산광대버섯의 사촌이에요.", desc: "예쁜 개나리색 옷을 입고 숲길에 얌전히 서 있지만, 독우산광대버섯과 마찬가지로 아주 위험한 독버섯이에요. 절대 손대지 마세요!" },
+      { id: 29, name: "알광대버섯", file: "알광대", cat: "toxic", badge: "⚠️ 조심! 독버섯", emoji: "🥚", habitat: "활엽수림·침엽수림 땅 위", season: "여름~가을", summary: "달걀버섯처럼 알에서 나오지만 갈색·연노란빛을 띠어요.", desc: "달걀버섯처럼 하얀 주머니를 뚫고 나오지만 갓 색깔이 칙칙한 올리브색이나 연갈색이에요. 이름과 달리 위험하니 꼭 눈으로만 보세요!" },
+
+      // 어질어질 환각버섯
+      { id: 30, name: "실로시빈버섯", file: "실로시빈", cat: "hallu", badge: "🌀 어질어질 버섯", emoji: "💫", habitat: "습한 풀밭과 이끼 낀 땅", season: "여름~가을", summary: "상처가 나면 푸른빛으로 변하는 신비로운 버섯이에요.", desc: "작고 여린 갈색 버섯이지만 줄기를 건드리면 파랗게 멍이 들어요. 먹으면 세상이 빙글빙글 돌고 헛것이 보이는 신비한 성분이 들어 있답니다." },
+      { id: 31, name: "파리광대버섯", file: "파리광대", cat: "hallu", badge: "🌀 어질어질 버섯", emoji: "🍄", habitat: "자작나무·침엽수림 땅 위", season: "여름~가을", summary: "동화책에 나오는 빨간 갓에 하얀 땡땡이 버섯이에요!", desc: "동화 속 요정 집처럼 빨간 모자에 하얀 물방울무늬가 콕콕 박혀 있어요! 너무 귀엽게 생겼지만 먹으면 어질어질 헛것이 보이니 구경만 해요!" },
+
+      // 달콤 산열매
+      { id: 32, name: "자리공", file: "자리공", cat: "berry", badge: "⚠️ 조심! 독성 열매", emoji: "🍇", habitat: "숲 가장자리와 길가", season: "가을", summary: "포도송이처럼 까만 열매가 주렁주렁 열리지만 독이 있어요.", desc: "까맣고 반짝이는 열매가 포도처럼 맛있어 보이지만 사실 배탈이 나는 독성 열매예요! 붉은 줄기에 달린 예쁜 열매는 눈으로만 감상해요." },
+      { id: 33, name: "천남성", file: "천남성", cat: "berry", badge: "⚠️ 조심! 독성 열매", emoji: "🌽", habitat: "그늘지고 습한 숲속", season: "가을", summary: "옥수수처럼 빨간 알갱이가 뭉쳐서 열려요.", desc: "숲속 그늘에서 빨간 옥수수 모양으로 빛나는 열매예요. 신기하게 생겼지만 입이 얼얼해지는 강한 독이 있어서 절대 만지거나 먹으면 안 돼요!" },
+      { id: 34, name: "으름", file: "으름", cat: "berry", badge: "🍒 달콤 산열매", emoji: "🍌", habitat: "산기슭 덩굴나무", season: "가을 (9~10월)", summary: "가을이 되면 보랏빛 껍질이 입을 쩍 벌리는 '한국의 바나나'예요.", desc: "다 익으면 보라색 껍질이 세로로 쩍 갈라지면서 하얀 속살이 드러나요! 까만 씨가 많지만 속살은 바나나처럼 달콤하고 부드럽답니다." },
+      { id: 35, name: "머루", file: "머루", cat: "berry", badge: "🍒 달콤 산열매", emoji: "🫐", habitat: "깊은 산골짜기 덩굴", season: "가을 (9~10월)", summary: "포도의 야생 사촌으로 알이 작고 새콤달콤해요.", desc: "우리가 먹는 포도의 조상님 같은 산열매예요! 알맹이는 작지만 산속 햇살을 머금어서 새콤달콤한 진한 향기가 난답니다." },
+      { id: 36, name: "꾸지뽕", file: "꾸지뽕", cat: "berry", badge: "🍒 달콤 산열매", emoji: "🍓", habitat: "양지바른 산기슭", season: "가을 (9~10월)", summary: "동글동글 빨간 산딸기 뭉치처럼 달콤하게 익어요.", desc: "가시가 있는 나무에서 동그랗고 빨간 열매가 탐스럽게 열려요! 잘 익은 열매는 젤리처럼 말랑말랑하고 아주 달콤하답니다." },
+      { id: 37, name: "산딸기", file: "산딸기", cat: "berry", badge: "🍒 달콤 산열매", emoji: "🍓", habitat: "햇볕 잘 드는 숲길 옆", season: "초여름~여름", summary: "숲길을 걷다 만나는 새빨간 보석 같은 열매예요.", desc: "작은 가시 줄기 끝에 루비처럼 빨갛게 익는 숲속 간식이에요! 새들도 아주 좋아하는 열매라서 햇살 좋은 길가에서 만날 수 있답니다." },
+      { id: 38, name: "다래", file: "다래", cat: "berry", badge: "🍒 달콤 산열매", emoji: "🥝", habitat: "산속 계곡 주변 덩굴", season: "가을 (9~10월)", summary: "털 없는 미니 키위처럼 생긴 달콤한 열매예요.", desc: "반으로 자르면 속 모양이 키위와 똑같이 생긴 '미니 키위'예요! 껍질에 털이 없고 말랑말랑하게 익으면 꿀처럼 달콤하답니다." },
+
+      // 물가 친구들
+      { id: 39, name: "부레옥잠", file: "부레옥잠", cat: "water", badge: "💧 물가 지표식물", emoji: "🪻", habitat: "영양분이 많은 연못·느린 물가", season: "여름~가을", summary: "잎자루가 풍선처럼 부풀어 물 위에 둥둥 떠다녀요.", desc: "줄기 아래에 공기 주머니(부레)가 있어서 물 위에 둥둥 떠서 살아요! 물속 나쁜 물질을 빨아들이는 물 청소부 역할을 한답니다." },
+      { id: 40, name: "매화마름", file: "매화마름", cat: "water", badge: "💧 맑은 물 지표식물", emoji: "🌸", habitat: "아주 맑고 깨끗한 계곡·논물", season: "봄~초여름", summary: "깨끗한 물에서만 하얀 매화꽃을 피우는 귀한 친구예요.", desc: "물속에서 자라다가 물 위로 작은 매화꽃을 쏙 내밀어요! 물이 조금만 더러워져도 살 수 없어서, 매화마름이 있으면 1급수 맑은 물이라는 증거랍니다!" }
+    ];
+
+    const BADGE_CLASS = {
+      edible: "edible",
+      toxic: "toxic",
+      hallu: "hallu",
+      berry: "edible",
+      water: "water"
+    };
+
+    // 로컬 저장소에서 스탬프 상태 불러오기
+    let stampedIds = JSON.parse(localStorage.getItem("forest_stamps_v1") || "[]");
+    let currentFilter = "all";
+    let currentSearch = "";
+    let activeSpecies = null;
+
+    const cardGrid = document.getElementById("cardGrid");
+    const stampCountEl = document.getElementById("stampCount");
+    const totalCountEl = document.getElementById("totalCount");
+    const progressBarEl = document.getElementById("progressBar");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const guideCard = document.getElementById("guideCard");
+
+    totalCountEl.textContent = SPECIES_DATA.length;
+
+    function updateProgress() {
+      const count = stampedIds.length;
+      stampCountEl.textContent = count;
+      const pct = Math.round((count / SPECIES_DATA.length) * 100);
+      progressBarEl.style.width = pct + "%";
+    }
+
+    function getImgPath(fileKey) {
+      return `./assets/${fileKey}.png`;
+    }
+
+    function renderCards() {
+      cardGrid.innerHTML = "";
+      const filtered = SPECIES_DATA.filter(item => {
+        const matchCat = currentFilter === "all" || item.cat === currentFilter;
+        const matchSearch = item.name.includes(currentSearch) || item.summary.includes(currentSearch);
+        return matchCat && matchSearch;
+      });
+
+      filtered.forEach(item => {
+        const isStamped = stampedIds.includes(item.id);
+        const card = document.createElement("div");
+        card.className = "card" + (isStamped ? " stamped" : "");
+        const imgSrc = getImgPath(item.file);
+
+        card.innerHTML = `
+          <div class="stamp-mark">관찰<br>완료!</div>
+          <div class="card-img-wrap">
+            <span class="card-no">No.${String(item.id).padStart(2, "0")}</span>
+            <img src="${imgSrc}" alt="${item.name}" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="img-placeholder">
+              <span>${item.emoji}</span>
+              <strong>/assets/${item.file}.png</strong>
+            </div>
+          </div>
+          <span class="badge ${BADGE_CLASS[item.cat]}">${item.badge}</span>
+          <h3 class="card-title">${item.name}</h3>
+          <p class="card-summary">${item.summary}</p>
+          <div class="card-footer">
+            <span>🗓️ ${item.season}</span>
+            <span>자세히 보기 👉</span>
+          </div>
+        `;
+
+        card.addEventListener("click", () => openModal(item));
+        cardGrid.appendChild(card);
+      });
+    }
+
+    function openModal(item) {
+      activeSpecies = item;
+      guideCard.classList.remove("capture-mode");
+
+      const badgeEl = document.getElementById("modalBadge");
+      badgeEl.className = "badge " + BADGE_CLASS[item.cat];
+      badgeEl.textContent = item.badge;
+
+      document.getElementById("modalTitle").textContent = item.name;
+      document.getElementById("modalPathHint").textContent = `/assets/${item.file}.png`;
+      document.getElementById("modalEmoji").textContent = item.emoji;
+      document.getElementById("modalHabitat").textContent = item.habitat;
+      document.getElementById("modalSeason").textContent = item.season;
+      document.getElementById("modalDesc").textContent = item.desc;
+
+      const modalImg = document.getElementById("modalImg");
+      const modalPlaceholder = document.getElementById("modalPlaceholder");
+      document.getElementById("modalMissingPath").textContent = `/assets/${item.file}.png`;
+
+      modalImg.style.display = "block";
+      modalPlaceholder.style.display = "none";
+      modalImg.src = getImgPath(item.file);
+      modalImg.onerror = () => {
+        modalImg.style.display = "none";
+        modalPlaceholder.style.display = "flex";
+      };
+
+      syncModalStampBtn();
+      modalBackdrop.classList.add("open");
+    }
+
+    function syncModalStampBtn() {
+      if (!activeSpecies) return;
+      const btn = document.getElementById("modalStampBtn");
+      const isStamped = stampedIds.includes(activeSpecies.id);
+      if (isStamped) {
+        btn.classList.add("done");
+        btn.textContent = "💮 관찰 도장 완료! (다시 누르면 취소)";
+      } else {
+        btn.classList.remove("done");
+        btn.textContent = "💮 관찰 완료 도장 찍기!";
+      }
+    }
+
+    document.getElementById("modalStampBtn").addEventListener("click", () => {
+      if (!activeSpecies) return;
+      const idx = stampedIds.indexOf(activeSpecies.id);
+      if (idx === -1) {
+        stampedIds.push(activeSpecies.id);
+      } else {
+        stampedIds.splice(idx, 1);
+      }
+      localStorage.setItem("forest_stamps_v1", JSON.stringify(stampedIds));
+      syncModalStampBtn();
+      updateProgress();
+      renderCards();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      modalBackdrop.classList.remove("open");
+    });
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) {
+        modalBackdrop.classList.remove("open");
+      }
+    });
+
+    document.getElementById("captureToggleBtn").addEventListener("click", () => {
+      guideCard.classList.add("capture-mode");
+    });
+
+    document.getElementById("captureExitHint").addEventListener("click", () => {
+      guideCard.classList.remove("capture-mode");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderCards();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      currentSearch = e.target.value.trim();
+      renderCards();
+    });
+
+    updateProgress();
+    renderCards();
+  </script>
+</body>
+</html>
