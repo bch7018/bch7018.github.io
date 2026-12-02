@@ -263,6 +263,7 @@
       padding: 2px 9px;
       border-radius: 12px;
       border: 1.5px solid #d7ccc8;
+      z-index: 2;
     }
 
     .badge {
@@ -326,6 +327,7 @@
       opacity: 0;
       scale: 1.3;
       transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 3;
     }
 
     .card.stamped .stamp-mark {
@@ -427,12 +429,107 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      user-select: none;
     }
 
     .guide-img-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    /* 모달 내 기본/발견 이미지 전환 컨트롤 */
+    .slide-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #81c784;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--green-dark);
+      font-family: 'Jua', sans-serif;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      transition: transform 0.15s, background 0.15s;
+      z-index: 4;
+    }
+
+    .slide-nav-btn:hover {
+      background: #fff;
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .slide-nav-btn.prev { left: 10px; }
+    .slide-nav-btn.next { right: 10px; }
+
+    .guide-img-box.has-slides .slide-nav-btn {
+      display: flex;
+    }
+
+    .slide-dots {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 5px 11px;
+      border-radius: 14px;
+      border: 1.5px solid #c8e6c9;
+      z-index: 4;
+    }
+
+    .guide-img-box.has-slides .slide-dots {
+      display: flex;
+    }
+
+    .slide-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: none;
+      background: #bcaaa4;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .slide-dot.active {
+      background: var(--stamp-red);
+      transform: scale(1.25);
+    }
+
+    .slide-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--green-dark);
+      font-family: 'Jua', sans-serif;
+      font-size: 0.8rem;
+      padding: 3px 10px;
+      border-radius: 12px;
+      border: 1.5px solid #a5d6a7;
+      display: none;
+      z-index: 4;
+    }
+
+    .guide-img-box.has-slides .slide-tag {
+      display: inline-block;
+    }
+
+    .guide-img-box.has-slides .slide-tag.discover {
+      color: var(--stamp-red);
+      border-color: #ef9a9a;
     }
 
     .info-grid {
@@ -576,8 +673,11 @@
     /* 캡처 모드 (이름_사전.png 캡처용 UI 숨김) */
     .guide-card.capture-mode .modal-top-actions,
     .guide-card.capture-mode .stamp-btn,
-    .guide-card.capture-mode .guide-path-hint {
-      display: none;
+    .guide-card.capture-mode .guide-path-hint,
+    .guide-card.capture-mode .slide-nav-btn,
+    .guide-card.capture-mode .slide-dots,
+    .guide-card.capture-mode .slide-tag {
+      display: none !important;
     }
 
     .capture-exit-hint {
@@ -643,12 +743,19 @@
         <div style="font-size: 2.2rem;" id="modalEmoji">🍄</div>
       </div>
 
-      <div class="guide-img-box">
+      <div class="guide-img-box" id="modalImgBox">
+        <span class="slide-tag" id="modalSlideTag">도감 사진</span>
+        <button type="button" class="slide-nav-btn prev" id="modalPrevSlide" title="이전 이미지">‹</button>
         <img id="modalImg" src="" alt="" />
         <div class="img-placeholder" id="modalPlaceholder">
           <span>🖼️</span>
           <strong id="modalMissingPath">./assets/이름.png</strong>
           <small>폴더에 이미지를 넣으면 여기에 표시돼요!</small>
+        </div>
+        <button type="button" class="slide-nav-btn next" id="modalNextSlide" title="다음 이미지">›</button>
+        <div class="slide-dots" id="modalSlideDots">
+          <button type="button" class="slide-dot active" data-slide="0" title="기본 이미지"></button>
+          <button type="button" class="slide-dot" data-slide="1" title="발견 이미지"></button>
         </div>
       </div>
 
@@ -764,6 +871,7 @@
     let currentFilter = "all";
     let currentSearch = "";
     let activeSpecies = null;
+    let activeSlideIndex = 0; // 0: 기본(.png), 1: 발견(_발견.jpg)
 
     const cardGrid = document.getElementById("cardGrid");
     const stampCountEl = document.getElementById("stampCount");
@@ -824,14 +932,16 @@
         const isStamped = stampedIds.includes(item.id);
         const card = document.createElement("div");
         card.className = "card" + (isStamped ? " stamped" : "");
-        const imgSrc = getImgPath(item.file);
+
+        const defaultSrc = getImgPath(item.file);
+        const discoverSrc = getDiscoverImgPath(item.file);
+        const imgSrc = isStamped ? discoverSrc : defaultSrc;
 
         card.innerHTML = `
           <div class="stamp-mark">관찰<br>완료!</div>
           <div class="card-img-wrap">
             <span class="card-no">No.${String(item.id).padStart(2, "0")}</span>
-            <img src="${imgSrc}" alt="${item.name}" loading="lazy"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <img src="${imgSrc}" alt="${item.name}" loading="lazy" />
             <div class="img-placeholder">
               <span>${item.emoji}</span>
               <strong>/assets/${item.file}.png</strong>
@@ -846,13 +956,80 @@
           </div>
         `;
 
+        // 도장 찍힌 카드에서 _발견.jpg가 없을 경우 기본 .png로 폴백 후 플레이스홀더 표시
+        const imgEl = card.querySelector("img");
+        const placeholderEl = card.querySelector(".img-placeholder");
+        imgEl.onerror = function () {
+          if (isStamped && !this.dataset.fallbackTried) {
+            this.dataset.fallbackTried = "true";
+            this.src = defaultSrc;
+          } else {
+            this.style.display = "none";
+            placeholderEl.style.display = "flex";
+          }
+        };
+
         card.addEventListener("click", () => openModal(item));
         cardGrid.appendChild(card);
       });
     }
 
+    function renderModalSlide() {
+      if (!activeSpecies) return;
+      const isStamped = stampedIds.includes(activeSpecies.id);
+      if (!isStamped) activeSlideIndex = 0;
+
+      const modalImgBox = document.getElementById("modalImgBox");
+      const modalImg = document.getElementById("modalImg");
+      const modalPlaceholder = document.getElementById("modalPlaceholder");
+      const modalPathHint = document.getElementById("modalPathHint");
+      const modalMissingPath = document.getElementById("modalMissingPath");
+      const slideTag = document.getElementById("modalSlideTag");
+
+      modalImgBox.classList.toggle("has-slides", isStamped);
+
+      const isDiscoverSlide = isStamped && activeSlideIndex === 1;
+      const targetPath = isDiscoverSlide
+        ? getDiscoverImgPath(activeSpecies.file)
+        : getImgPath(activeSpecies.file);
+      const displayPath = isDiscoverSlide
+        ? `/assets/${activeSpecies.file}_발견.jpg`
+        : `/assets/${activeSpecies.file}.png`;
+
+      modalPathHint.textContent = displayPath;
+      modalMissingPath.textContent = displayPath;
+
+      if (isDiscoverSlide) {
+        slideTag.textContent = "발견 기념 사진";
+        slideTag.classList.add("discover");
+      } else {
+        slideTag.textContent = "도감 사진";
+        slideTag.classList.remove("discover");
+      }
+
+      document.querySelectorAll("#modalSlideDots .slide-dot").forEach((dot, idx) => {
+        dot.classList.toggle("active", idx === activeSlideIndex);
+      });
+
+      modalImg.style.display = "block";
+      modalPlaceholder.style.display = "none";
+      modalImg.src = targetPath;
+      modalImg.onerror = () => {
+        modalImg.style.display = "none";
+        modalPlaceholder.style.display = "flex";
+      };
+    }
+
+    function stepModalSlide(delta) {
+      if (!activeSpecies || !stampedIds.includes(activeSpecies.id)) return;
+      activeSlideIndex = (activeSlideIndex + delta + 2) % 2;
+      renderModalSlide();
+    }
+
     function openModal(item) {
       activeSpecies = item;
+      const isStamped = stampedIds.includes(item.id);
+      activeSlideIndex = isStamped ? 1 : 0;
       guideCard.classList.remove("capture-mode");
 
       const badgeEl = document.getElementById("modalBadge");
@@ -860,24 +1037,12 @@
       badgeEl.textContent = item.badge;
 
       document.getElementById("modalTitle").textContent = item.name;
-      document.getElementById("modalPathHint").textContent = `/assets/${item.file}.png`;
       document.getElementById("modalEmoji").textContent = item.emoji;
       document.getElementById("modalHabitat").textContent = item.habitat;
       document.getElementById("modalSeason").textContent = item.season;
       document.getElementById("modalDesc").textContent = item.desc;
 
-      const modalImg = document.getElementById("modalImg");
-      const modalPlaceholder = document.getElementById("modalPlaceholder");
-      document.getElementById("modalMissingPath").textContent = `/assets/${item.file}.png`;
-
-      modalImg.style.display = "block";
-      modalPlaceholder.style.display = "none";
-      modalImg.src = getImgPath(item.file);
-      modalImg.onerror = () => {
-        modalImg.style.display = "none";
-        modalPlaceholder.style.display = "flex";
-      };
-
+      renderModalSlide();
       syncModalStampBtn();
       modalBackdrop.classList.add("open");
     }
@@ -895,16 +1060,58 @@
       }
     }
 
+    document.getElementById("modalPrevSlide").addEventListener("click", (e) => {
+      e.stopPropagation();
+      stepModalSlide(-1);
+    });
+
+    document.getElementById("modalNextSlide").addEventListener("click", (e) => {
+      e.stopPropagation();
+      stepModalSlide(1);
+    });
+
+    document.querySelectorAll("#modalSlideDots .slide-dot").forEach((dot) => {
+      dot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!activeSpecies || !stampedIds.includes(activeSpecies.id)) return;
+        activeSlideIndex = Number(dot.dataset.slide);
+        renderModalSlide();
+      });
+    });
+
+    // 모바일 좌우 터치 스와이프 지원
+    let touchStartX = 0;
+    const modalImgBoxEl = document.getElementById("modalImgBox");
+    modalImgBoxEl.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    modalImgBoxEl.addEventListener("touchend", (e) => {
+      const diffX = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diffX) > 40) {
+        stepModalSlide(diffX < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    // 모달 열려 있을 때 키보드 좌우 화살표 지원
+    document.addEventListener("keydown", (e) => {
+      if (!modalBackdrop.classList.contains("open")) return;
+      if (e.key === "ArrowLeft") stepModalSlide(-1);
+      if (e.key === "ArrowRight") stepModalSlide(1);
+    });
+
     document.getElementById("modalStampBtn").addEventListener("click", () => {
       if (!activeSpecies) return;
       const idx = stampedIds.indexOf(activeSpecies.id);
       const justStamped = idx === -1;
       if (justStamped) {
         stampedIds.push(activeSpecies.id);
+        activeSlideIndex = 1;
       } else {
         stampedIds.splice(idx, 1);
+        activeSlideIndex = 0;
       }
       localStorage.setItem("forest_stamps_v1", JSON.stringify(stampedIds));
+      renderModalSlide();
       syncModalStampBtn();
       updateProgress();
       renderCards();
